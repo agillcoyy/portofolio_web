@@ -279,23 +279,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Touch Swipe for Mobile Slide Deck
   let touchStartX = 0;
+  let touchStartY = 0;
   let touchEndX = 0;
+  let touchEndY = 0;
+  let swipeIgnored = false;
 
   document.addEventListener('touchstart', (e) => {
+    const target = e.target;
+    swipeIgnored = Boolean(
+      (imageModal && imageModal.classList.contains('active')) ||
+      (target && target.closest && target.closest('nav'))
+    );
     touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
+    if (swipeIgnored) return;
     touchEndX = e.changedTouches[0].screenX;
+    touchEndY = e.changedTouches[0].screenY;
     handleGesture();
   }, { passive: true });
 
   function handleGesture() {
-    const swipeThreshold = 60;
-    if (touchEndX < touchStartX - swipeThreshold) {
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+    const swipeThreshold = 70;
+
+    if (Math.abs(deltaX) < swipeThreshold) return;
+    if (Math.abs(deltaX) < Math.abs(deltaY) * 1.5) return;
+
+    if (deltaX < 0) {
       goToSlide(currentSlide + 1);
-    }
-    if (touchEndX > touchStartX + swipeThreshold) {
+    } else {
       goToSlide(currentSlide - 1);
     }
   }
